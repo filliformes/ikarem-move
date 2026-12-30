@@ -149,6 +149,7 @@ static void test_knobs(void) {
             snprintf(adjust, sizeof adjust, "knob_%d_adjust", k + 1);
             int id = UI_KNOBS[page][k];
             if (id < 0) { IS(in, name, "<-1>"); IS(in, value, "<-1>"); api->set_param(in, adjust, "1"); continue; }
+            if (id == IK_BUTTON) { IS(in, name, "Randomize"); IS(in, value, "-"); continue; }      /* tests/random.c does the rest */
             IS(in, name, IK_INFO[id].label);
             for (int i = 0; i < 400; i++) api->set_param(in, adjust, "-1");
             CHECK(fabsf(ik_get(((inst_t *)in)->e, id) - IK_INFO[id].min) < 1e-4f, "%s not at min", IK_INFO[id].key);

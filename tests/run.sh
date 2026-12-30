@@ -12,6 +12,7 @@ SRC="src/engine/ikarem.c -lm"
 job adapter "gcc -g -O1 -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all tests/adapter.c $SRC -o /tmp/a; mkdir -p /tmp/d; /tmp/a /tmp/d; python3 -I tests/check_ui.py /tmp/d" &
 job adapter_fast "gcc -O3 -ffast-math -Wall -Wextra tests/adapter.c $SRC -o /tmp/a; /tmp/a" &
 [ -f tests/probe.c ] && CPUS=4 job probe "gcc -O2 tests/probe.c $SRC -o /tmp/p; seq 0 \$((\$(/tmp/p count) - 1)) | xargs -P 4 -I{} sh -c '/tmp/p {} > /tmp/o{} 2>&1 || touch /tmp/bad'; for i in \$(seq 0 \$((\$(/tmp/p count) - 1))); do cat /tmp/o\$i; done; [ ! -e /tmp/bad ]" &
+CPUS=8 job random "gcc -O2 -Wno-format-truncation tests/random.c src/engine/ikarem.c -lm -o /tmp/r; seq 1 8 | xargs -P 8 -I{} sh -c '/tmp/r {} > /tmp/o{} 2>&1 || touch /tmp/bad'; cat /tmp/o?; [ ! -e /tmp/bad ]" &
 [ -f tests/fuzz.c ] && job fuzz_asan "gcc -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all tests/fuzz.c $SRC -o /tmp/g; /tmp/g 3 30000" &
 [ -f tests/fuzz.c ] && job fuzz "gcc -O2 -ffast-math tests/fuzz.c $SRC -o /tmp/f; /tmp/f" &
 wait

@@ -89,7 +89,13 @@
         "  ring out when",
         "  bypassed",
         "Volume: dry and wet,",
-        "  -12 to +12 dB"
+        "  -12 to +12 dB",
+        "Randomize: a new",
+        "  sound, every page.",
+        "  Keeps Volume,",
+        "  Bypass, Trails,",
+        "  Oscillate, Osc",
+        "  Trim, Input, Tempo"
       ]
     },
     {

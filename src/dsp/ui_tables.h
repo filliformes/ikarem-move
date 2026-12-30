@@ -4,6 +4,7 @@
 
 #define UI_PAGES 4
 #define UI_PARAM_COUNT 29
+#define IK_BUTTON IK_COUNT          /* the Randomize knob: no parameter behind it */
 
 static const char *const UI_PAGE_KEY[UI_PAGES] = {"root", "sides", "play", "trims"};
 static const char *const UI_PAGE_NAME[UI_PAGES] = {"Ikarem", "Sides", "Play", "Trims"};
@@ -12,7 +13,7 @@ static const char *const UI_PAGE_NAME[UI_PAGES] = {"Ikarem", "Sides", "Play", "T
 static const int UI_KNOBS[UI_PAGES][8] = {
     {IK_TIME, IK_FB_L, IK_FB_R, IK_MOD, IK_RATE, IK_TONE, IK_PATH, IK_MIX},
     {IK_SYNC, IK_TIME_R, IK_DIV_L, IK_DIV_R, IK_MOD_R, IK_RATE_R, IK_PHASE, IK_INPUT},
-    {IK_SHAPE, IK_SHAPE_R, IK_TEMPO, IK_OSC, IK_BYPASS, IK_TRAILS, IK_VOLUME, -1},
+    {IK_SHAPE, IK_SHAPE_R, IK_TEMPO, IK_OSC, IK_BYPASS, IK_TRAILS, IK_VOLUME, IK_BUTTON},
     {IK_LEVEL, IK_OSC_TRIM, IK_BIAS, IK_FILTER, IK_NOISE, IK_TONE_POS, -1, -1},
 };
 
@@ -46,7 +47,8 @@ static const char CHAIN_PARAMS[] =
     "{\"key\":\"filter\",\"name\":\"Filter Hz\",\"short_name\":\"FILT\",\"type\":\"int\",\"min\":2500,\"max\":8000,\"step\":10,\"default\":4560,\"unit\":\"Hz\"},"
     "{\"key\":\"noise\",\"name\":\"Noise\",\"short_name\":\"NOISE\",\"type\":\"float\",\"min\":0,\"max\":2,\"step\":0.01,\"default\":1},"
     "{\"key\":\"tone_pos\",\"name\":\"Tone In\",\"short_name\":\"TONIN\",\"type\":\"enum\",\"options\":[\"Loop\",\"Output\"],\"default\":\"Loop\"},"
-    "{\"key\":\"volume\",\"name\":\"Volume dB\",\"short_name\":\"VOL\",\"type\":\"float\",\"min\":-12,\"max\":12,\"step\":0.5,\"default\":0,\"unit\":\"dB\"}"
+    "{\"key\":\"volume\",\"name\":\"Volume dB\",\"short_name\":\"VOL\",\"type\":\"float\",\"min\":-12,\"max\":12,\"step\":0.5,\"default\":0,\"unit\":\"dB\"},"
+    "{\"key\":\"randomize\",\"name\":\"Randomize\",\"short_name\":\"RAND\",\"type\":\"enum\",\"options\":[\"-\",\"Go!\"],\"default\":\"-\",\"access\":\"write\"}"
     "]";
 
 #endif

@@ -95,7 +95,7 @@ BBD: cubic sampling at each clock tick, held output with a 4-point BLEP (Gabriel
 chips are four real lines of 2048 cells. Compressor: the feedback loop is solved exactly each sample (a square root), as the detector listens to the
 output. Nothing is iterated. 44.1 kHz, no oversampling: everything after a nonlinearity passes the low-pass.
 
-Not on the pedal: Volume, -12 to +12 dB on the whole output, and a bend above 0.9 of full scale instead of clipping (the dry alone is left exact).
+Not on the pedal: Randomize; Volume, -12 to +12 dB on the whole output, and a bend above 0.9 of full scale instead of clipping (the dry alone is left exact).
 
 Known limit: with Hold pressed in **total** silence the loop stays at its noise floor, because hiss above the filters closes the compressor. A remnant at -80 dBFS starts it, one at -100 does not.
 

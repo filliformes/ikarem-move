@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
 #include "audio_fx_api_v2.h"
 #include "../engine/ikarem.h"
@@ -21,6 +22,7 @@ static const host_api_v1_t *g_host;
 typedef struct {
     ikarem_t *e;
     int page;                   /* knob page shown, for the knob_N_* keys */
+    uint32_t rng;
 } inst_t;
 
 /* ---------- lifecycle ---------- */
@@ -30,6 +32,9 @@ static void *create_instance(const char *module_dir, const char *config_json) {
     if (!s) return NULL;
     s->e = ik_create(SAMPLE_RATE);
     if (!s->e) { free(s); return NULL; }
+    struct timespec now = {0};
+    clock_gettime(CLOCK_MONOTONIC, &now);
+    s->rng = ((uint32_t)now.tv_nsec ^ (uint32_t)now.tv_sec * 2654435761u ^ (uint32_t)(uintptr_t)s) | 1u;
     return s;
 }
 
@@ -230,6 +235,69 @@ static int get_state(const inst_t *s, char *buf, int buf_len) {
     return n;
 }
 
+/* ---------- randomize ---------- */
+#define RANDOMIZE_OFF "-"
+#define RANDOMIZE_GO  "Go!"
+
+static float rnd(inst_t *s, float lo, float hi) {
+    uint32_t x = s->rng;
+    x ^= x << 13; x ^= x >> 17; x ^= x << 5;
+    s->rng = x;
+    return lo + (hi - lo) * (float)(x >> 8) * (1.0f / 16777216.0f);
+}
+static int chance(inst_t *s, float p) { return rnd(s, 0.0f, 1.0f) < p; }
+static void roll(inst_t *s, int id, float lo, float hi) {     /* on the knob's own steps */
+    float st = IK_INFO[id].step, v = rnd(s, lo, hi);
+    ik_set(s->e, id, st * (float)(int)(v / st + (v < 0.0f ? -0.5f : 0.5f)));
+}
+
+/* The highest Feedback that still dies away. Tone sits in the loop and moves it: measured with tests/audit.c, table 4. */
+static float feedback_ceiling(const inst_t *s) {
+    static const float RUNAWAY[5] = {0.43f, 0.61f, 0.82f, 0.76f, 0.57f};       /* Tone 0, 1/4, 1/2, 3/4, 1 */
+    float t = ik_get(s->e, IK_TONE) * 4.0f, top = RUNAWAY[2];
+    int i = t >= 4.0f ? 3 : (int)t;
+    if (ik_get(s->e, IK_TONE_POS) < 0.5f) top = RUNAWAY[i] + (t - (float)i) * (RUNAWAY[i + 1] - RUNAWAY[i]);
+    if (ik_get(s->e, IK_PATH) > 1.5f) top *= 0.8f;                             /* series: the right side swells */
+    return 0.85f * top;
+}
+
+/* Everything that shapes the sound. Left alone, on purpose: Volume, Bypass, Trails, Oscillate, Osc Trim, Input, Tempo. */
+static void randomize(inst_t *s) {
+    ikarem_t *e = s->e;
+    ik_set(e, IK_PATH, (float)(int)rnd(s, 0.0f, 2.999f));
+    ik_set(e, IK_SYNC, chance(s, 0.5f) ? 1.0f : 0.0f);
+    for (int k = 0; k < 2; k++) {
+        float u = rnd(s, 0.0f, 1.0f);                                          /* short and long times alike */
+        roll(s, k ? IK_TIME_R : IK_TIME, 160.0f + 1040.0f * u * u, 160.0f + 1040.0f * u * u);
+        ik_set(e, k ? IK_DIV_R : IK_DIV_L, (float)(int)rnd(s, 0.0f, 2.999f));
+        ik_set(e, k ? IK_SHAPE_R : IK_SHAPE, chance(s, 0.6f) ? 0.0f : chance(s, 0.35f) ? 1.0f : 2.0f);
+        roll(s, k ? IK_RATE_R : IK_RATE, 0.15f, 0.95f);
+    }
+    ik_set(e, IK_PHASE, (float)(int)rnd(s, 0.0f, 2.999f));
+
+    roll(s, IK_LEVEL, -6.0f, 8.0f);
+    if (chance(s, 0.75f)) ik_set(e, IK_BIAS, 0.0f); else roll(s, IK_BIAS, 0.05f, 0.5f);
+    if (chance(s, 0.5f)) ik_set(e, IK_FILTER, IK_INFO[IK_FILTER].def); else roll(s, IK_FILTER, 2800.0f, 7500.0f);
+    roll(s, IK_NOISE, 0.5f, 1.5f);
+    ik_set(e, IK_TONE_POS, chance(s, 0.25f) ? 1.0f : 0.0f);
+    roll(s, IK_TONE, 0.15f, 0.90f);
+    roll(s, IK_MIX, 0.45f, 0.80f);
+
+    float top = feedback_ceiling(s);                                           /* after Tone, Tone In and Path */
+    for (int k = 0; k < 2; k++) {                                              /* short delays need more of it to be heard */
+        float ms = ik_delay_ms(e, k), least = ms < 150.0f ? 0.80f : ms < 300.0f ? 0.65f : k ? 0.30f : 0.45f;
+        roll(s, k ? IK_FB_R : IK_FB_L, least * top, top - 0.005f);
+    }
+
+    for (int k = 0; k < 2; k++) {                                              /* same wobble in ear, whatever the delay */
+        float m = 0.0025f * ik_delay_ms(e, k);
+        if (ik_get(e, k ? IK_SHAPE_R : IK_SHAPE) > 0.5f) m *= 0.5f;            /* square and random jump: half as deep */
+        if (m > 1.0f) m = 1.0f;
+        float u = rnd(s, 0.0f, 1.0f);
+        roll(s, k ? IK_MOD_R : IK_MOD, m * u * u, m * u * u);
+    }
+}
+
 /* ---------- parameters ---------- */
 /* "knob_3_value": returns 2 (the knob, 0-based) and leaves "value" in *what */
 static int parse_knob(const char *key, const char **what) {
@@ -255,7 +323,12 @@ static void set_param(void *instance, const char *key, const char *val) {
         int id = UI_KNOBS[s->page][knob];
         float d;
         if (id < 0 || strcmp(what, "adjust") != 0 || !parse_num(val, &d)) return;
+        if (id == IK_BUTTON) { if (d != 0.0f) randomize(s); return; }
         ik_set(s->e, id, ik_get(s->e, id) + d * IK_INFO[id].step);
+        return;
+    }
+    if (strcmp(key, "randomize") == 0) {            /* the name or the index of the second option, nothing else */
+        if (strcmp(val, RANDOMIZE_GO) == 0 || strcmp(val, "1") == 0) randomize(s);
         return;
     }
     int id = find_key(key);
@@ -271,11 +344,14 @@ static int get_param(void *instance, const char *key, char *buf, int buf_len) {
     if (knob >= 0) {
         int id = UI_KNOBS[s->page][knob];
         if (id < 0) return -1;
+        if (id == IK_BUTTON) return strcmp(what, "name") == 0 ? serve_str(buf, buf_len, "Randomize")
+                                  : strcmp(what, "value") == 0 ? serve_str(buf, buf_len, RANDOMIZE_OFF) : -1;
         if (strcmp(what, "name") == 0)  return serve_str(buf, buf_len, IK_INFO[id].label);
         if (strcmp(what, "value") == 0) return knob_text(s, id, buf, buf_len);
         return -1;
     }
     if (strcmp(key, "chain_params") == 0) return serve_str(buf, buf_len, CHAIN_PARAMS);
+    if (strcmp(key, "randomize") == 0)    return serve_str(buf, buf_len, RANDOMIZE_OFF);
     if (strcmp(key, "name") == 0)         return serve_str(buf, buf_len, "Ikarem");
     if (strcmp(key, "state") == 0)        return get_state(s, buf, buf_len);
 

@@ -6,7 +6,9 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 OUT=build/test; rm -rf "$OUT"; mkdir -p "$OUT"
 M="$ROOT"; command -v cygpath >/dev/null && M="$(cygpath -w "$ROOT")"
 IMG="${IKAREM_GCC:-gcc:13-bookworm}"
-job() { MSYS_NO_PATHCONV=1 docker run --rm --init --cpus ${CPUS:-2} -v "$M:/p" -w /p "$IMG" bash -ec "$2" > "$OUT/$1.txt" 2>&1 && echo "PASS $1" || { echo "FAIL $1"; touch "$OUT/failed"; }; }
+HAVE="${IKAREM_CPUS:-$(docker info --format '{{.NCPU}}')}"      # Docker refuses more than the machine has (4 on GitHub)
+cpus() { [ "$1" -le "$HAVE" ] && echo "$1" || echo "$HAVE"; }
+job() { MSYS_NO_PATHCONV=1 docker run --rm --init --cpus "$(cpus "${CPUS:-2}")" -v "$M:/p" -w /p "$IMG" bash -ec "$2" > "$OUT/$1.txt" 2>&1 && echo "PASS $1" || { echo "FAIL $1"; touch "$OUT/failed"; }; }
 
 SRC="src/engine/ikarem.c -lm"
 job adapter "gcc -g -O1 -Wall -Wextra -fsanitize=address,undefined -fno-sanitize-recover=all tests/adapter.c $SRC -o /tmp/a; mkdir -p /tmp/d; /tmp/a /tmp/d; python3 -I tests/check_ui.py /tmp/d" &

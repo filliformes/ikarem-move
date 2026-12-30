@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 MIN_HOST = "1.9.0"   # same value in the Schwung catalog
 DESCRIPTION = "Stereo bucket-brigade delay: a circuit model of an 8-chip stereo analog delay"
 
@@ -24,10 +24,10 @@ PAGES = [
     ("play", "Play", "shape shape_r tempo osc bypass trails volume randomize"),
     ("trims", "Trims", "level osc_trim bias filter noise tone_pos"),
 ]
-SHORT = dict(time="TIME", fb_l="FBL", fb_r="FBR", mod="MOD", rate="RATE", tone="TONE",
-             path="PATH", mix="MIX", sync="SIDES", time_r="TIMER", div_l="DIVL",
-             div_r="DIVR", mod_r="MODR", rate_r="RATER", phase="PHASE", input="INPUT",
-             shape="SHAPE", shape_r="SHPR", osc="OSC", tempo="TEMPO", bypass="BYP",
+SHORT = dict(time="TIME", fb_l="FB-L", fb_r="FB-R", mod="MOD", rate="RATE", tone="TONE",
+             path="PATH", mix="MIX", sync="SIDES", time_r="TIM-R", div_l="DIV-L",
+             div_r="DIV-R", mod_r="MOD-R", rate_r="RAT-R", phase="PHASE", input="INPUT",
+             shape="SHAPE", shape_r="SHP-R", osc="OSC", tempo="TEMPO", bypass="BYP",
              trails="TRAIL", volume="VOL", level="DRIVE", osc_trim="OTRIM", bias="BIAS",
              filter="FILT", noise="NOISE", tone_pos="TONIN")
 UNITS = dict(time="ms", time_r="ms", level="dB", volume="dB", filter="Hz")

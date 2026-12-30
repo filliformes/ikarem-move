@@ -29,7 +29,7 @@ extern "C" {
  X(SHAPE_R, "shape_r",  "Shape R",   0, 2, 0, 1,           "Sine|Square|Random") \
  X(OSC,     "osc",      "Oscillate", 0, 1, 0, 1,           "Off|Hold") \
  X(TEMPO,   "tempo",    "Tempo",     0, 1, 0, 1,           "Free|Clock") \
- X(BYPASS,  "bypass",   "Bypass",    0, 1, 0, 1,           "On|Bypassed") \
+ X(BYPASS,  "bypass",   "Bypass",    0, 1, 0, 1,           "No|Yes") \
  X(TRAILS,  "trails",   "Trails",    0, 1, 1, 1,           "Off|On") \
  X(LEVEL,   "level",    "Drive dB",  -12, 12, 0, 0.5f,     0) \
  X(OSC_TRIM,"osc_trim", "Osc Trim",  0, 1, 0.40f, 0.01f,   0) \

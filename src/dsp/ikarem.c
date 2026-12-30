@@ -113,6 +113,8 @@ static const char *option(const char *names, int i, int *len) {
 static void set_value(inst_t *s, int id, const char *val) {
     const ik_param_t *p = &IK_INFO[id];
     float f;
+    /* up to 0.3.0 the choices were "On" (the effect is on) and "Bypassed": saved sounds must keep their meaning */
+    if (id == IK_BYPASS) val = strcmp(val, "On") == 0 ? "No" : strcmp(val, "Bypassed") == 0 ? "Yes" : val;
     if (p->names) {
         const char *o;
         int len;

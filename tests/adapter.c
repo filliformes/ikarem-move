@@ -112,6 +112,11 @@ static void test_state(void) {
     static const char *const BAD[] = {"", "{", "{\"mix\"", "{\"mix\":", "{\"mix\":\"", "mix", "{\"mix\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"};
     for (size_t i = 0; i < sizeof BAD / sizeof *BAD; i++) api->set_param(c, "state", BAD[i]);
     IS(c, "mix", "0.250");
+    /* Bypass was "On" (effect on) / "Bypassed" up to 0.3.0 */
+    api->set_param(c, "bypass", "Yes"); IS(c, "bypass", "Yes");
+    api->set_param(c, "state", "{\"bypass\":\"On\",\"volume\":\"0.000\"}"); IS(c, "bypass", "No");
+    api->set_param(c, "state", "{\"bypass\":\"Bypassed\",\"volume\":\"0.000\"}"); IS(c, "bypass", "Yes");
+    api->set_param(c, "bypass", "0"); IS(c, "bypass", "No");
     /* a state saved by 0.1.0 has a filter and no volume: its filter value belongs to another circuit */
     api->set_param(c, "filter", "5000"); api->set_param(c, "volume", "3");
     api->set_param(c, "state", ""); IS(c, "filter", "5000");
@@ -184,7 +189,7 @@ static void test_audio(void) {
     for (int i = 0; i < 2 * N; i++) src[i] = (int16_t)(8000.0 * sin(i * 0.031));
 
     /* bypassed: the dry signal comes through unchanged */
-    api->set_param(in, "bypass", "Bypassed");
+    api->set_param(in, "bypass", "Yes");
     api->set_param(in, "trails", "Off");
     api->set_param(in, "noise", "0");
     memcpy(io, src, sizeof io);
@@ -194,7 +199,7 @@ static void test_audio(void) {
     CHECK(worst <= 1, "bypass differs by %d", worst);
 
     /* wet: a burst comes back on the left about 500 ms later (the right is a own division) */
-    api->set_param(in, "bypass", "On");
+    api->set_param(in, "bypass", "No");
     api->set_param(in, "mix", "1");
     api->set_param(in, "noise", "1");
     memset(io, 0, sizeof io);

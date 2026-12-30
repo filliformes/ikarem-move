@@ -1,0 +1,126 @@
+{
+  "title": "Ikarem",
+  "children": [
+    {
+      "title": "About",
+      "lines": [
+        "Circuit model of an",
+        "8-chip stereo analog",
+        "delay: bucket",
+        "brigade lines,",
+        "compander and",
+        "filters on each",
+        "side.",
+        "",
+        "Audio FX."
+      ]
+    },
+    {
+      "title": "Page: Ikarem",
+      "lines": [
+        "Time: 160-1200 ms",
+        "  for a quarter note",
+        "  (80 ms minimum",
+        "  with Div 1/8)",
+        "Feedbk L / R:",
+        "  repeats per side",
+        "Mod: clock wobble",
+        "  depth",
+        "Mod Rate: wobble",
+        "  speed",
+        "Tone: tilt. Left is",
+        "  darker, right is",
+        "  brighter",
+        "Path: Parallel,",
+        "  Ping-Pong, Series",
+        "  (in the last two",
+        "  the right side is",
+        "  fed by Feedbk L)",
+        "Mix: dry/wet. 50/50",
+        "  is at 70 %"
+      ]
+    },
+    {
+      "title": "Page: Sides",
+      "lines": [
+        "Sides:",
+        " Sync = right side",
+        "  follows left's",
+        "  Time/Mod/Rate/",
+        "  Shape",
+        " Split = its own",
+        "Time R: right time",
+        "  when Split",
+        "Div L / R: note",
+        "  value per side",
+        "  1/4, 1/8 dot, 1/8",
+        "Mod R / Rate R:",
+        "  right wobble",
+        "  when Split",
+        "Mod Phase: right",
+        "  wobble 0, 90 or",
+        "  180 degrees",
+        "Input:",
+        " Stereo, or Left =",
+        "  mono sum into the",
+        "  left line only",
+        "  (Ping-Pong and",
+        "  Series always do",
+        "  this)"
+      ]
+    },
+    {
+      "title": "Page: Play",
+      "lines": [
+        "Shape: Sine, Square",
+        "  or Random wobble",
+        "Shape R: right one",
+        "  when Split",
+        "Tempo: Free uses",
+        "  Time, Clock uses",
+        "  the Move tempo",
+        "Oscillate: Hold =",
+        "  runaway feedback.",
+        "  Turn to Off to",
+        "  stop",
+        "Bypass: On or",
+        "  Bypassed",
+        "Trails: On = repeats",
+        "  ring out when",
+        "  bypassed",
+        "Volume: dry and wet,",
+        "  -12 to +12 dB"
+      ]
+    },
+    {
+      "title": "Page: Trims",
+      "lines": [
+        "Drive dB: how hard",
+        "  the pedal is hit.",
+        "  Up: loud repeats",
+        "  are squashed and",
+        "  dirtier. Down:",
+        "  cleaner, more hiss",
+        "Osc Trim: how fast",
+        "  Oscillate runs",
+        "  away (0 = like",
+        "  Feedbk at full)",
+        "BBD Bias: a badly",
+        "  trimmed chip,",
+        "  dirtier",
+        "Filter Hz: the fixed",
+        "  low-pass around",
+        "  the chips. 4560 =",
+        "  like the circuit",
+        "Noise: 1 = like the",
+        "  circuit",
+        "Tone In: Loop = each",
+        "  repeat is tilted",
+        "  again; Tone at its",
+        "  ends makes Feedbk",
+        "  run away sooner.",
+        "  Output = once"
+      ]
+    }
+  ]
+}
